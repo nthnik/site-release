@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gentle Robotics — Autonomous Greenhouse Strawberry Harvesting</title>
+  <meta name="description" content="Autonomous harvesting for your greenhouse strawberries. Gentle, precision robotics engineered in Southern Ontario." />
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN (Zero build tools required for GitHub Pages) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* ==========================================================================
+       THEME VARIABLES — EDIT THESE COLORS TO ITERATE ON THE GREEN THEME
+       ========================================================================== */
+    :root {
+      --green-dark: #163A2B;      /* Deep forest green for primary buttons & headings */
+      --green-primary: #245C43;   /* Core brand green for hover states & icons */
+      --green-accent: #3B8C66;    /* Lighter botanical accent for highlights & badges */
+      --green-soft: #EBF4EF;      /* Soft sage tint for subtle surfaces & placeholders */
+      --border-subtle: #D8E6DE;   /* Clean hairline borders */
+      --bg-page: #F9FBF9;         /* Crisp off-white page background */
+      --bg-card: #FFFFFF;         /* Pure white card surface */
+      --text-main: #1C2621;       /* High-contrast charcoal-green body text */
+      --text-muted: #52635A;      /* Muted slate-green secondary text */
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Utility classes bound to CSS variables for easy theme iteration */
+    .text-brand-dark { color: var(--green-dark); }
+    .text-brand-primary { color: var(--green-primary); }
+    .text-brand-accent { color: var(--green-accent); }
+    .text-muted { color: var(--text-muted); }
+
+    .bg-brand-dark { background-color: var(--green-dark); }
+    .bg-brand-primary { background-color: var(--green-primary); }
+    .bg-brand-soft { background-color: var(--green-soft); }
+    .bg-card { background-color: var(--bg-card); }
+
+    .border-subtle { border-color: var(--border-subtle); }
+
+    .btn-primary {
+      background-color: var(--green-dark);
+      color: #FFFFFF;
+      transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .btn-primary:hover {
+      background-color: var(--green-primary);
+      box-shadow: 0 6px 20px rgba(22, 58, 43, 0.16);
+    }
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-card);
+      color: var(--green-dark);
+      border: 1px solid var(--border-subtle);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-secondary:hover {
+      background-color: var(--green-soft);
+      border-color: var(--green-accent);
+    }
+
+    /* Image container & placeholder fallback styling */
+    .media-frame {
+      position: relative;
+      overflow: hidden;
+      background-color: var(--green-soft);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .media-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Subtle architectural grid background for empty image placeholders */
+    .placeholder-grid {
+      background-image:
+        linear-gradient(to right, rgba(36, 92, 67, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(36, 92, 67, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#EBF4EF] selection:text-[#163A2B]">
+
+  <!-- ========================================================================
+       STICKY HEADER & NAVIGATION
+       ======================================================================== -->
+  <header class="sticky top-0 z-50 backdrop-blur-md bg-[#F9FBF9]/90 border-b border-subtle">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
+      <!-- Brand Wordmark -->
+      <a href="#" class="flex items-center group focus:outline-none">
+        <span class="text-lg font-semibold tracking-tight text-brand-dark group-hover:text-[#245C43] transition-colors">Gentle Robotics</span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden sm:flex items-center gap-8 text-sm font-medium text-muted">
+        <a href="#approach" class="hover:text-[#163A2B] transition-colors">Approach</a>
+        <a href="#about" class="hover:text-[#163A2B] transition-colors">About</a>
+        <a href="#contact" class="btn-primary px-4 py-2 rounded-lg text-sm font-medium">Contact</a>
+      </nav>
+
+      <!-- Mobile Contact Action -->
+      <a href="#contact" class="sm:hidden btn-primary px-3.5 py-2 rounded-lg text-sm font-medium">
+        Contact
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-grow">
+
+    <!-- ======================================================================
+         HERO SECTION
+         ====================================================================== -->
+    <section class="pt-14 pb-16 sm:pt-24 sm:pb-24 px-5 sm:px-8">
+      <div class="max-w-6xl mx-auto">
+        <div class="max-w-3xl">
+          <h1 class="text-4xl sm:text-5xl lg:text-[3.5rem] font-semibold tracking-tight text-brand-dark leading-[1.12]">
+            Autonomous harvesting for your greenhouse strawberries.
+          </h1>
+
+          <p class="mt-6 text-lg sm:text-xl text-muted leading-relaxed max-w-2xl">
+            Gentle, precision robotics engineered for delicate fruit and modern controlled-environment agriculture.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-4">
+            <a href="#contact" class="btn-primary inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm sm:text-base font-medium">
+              Get in touch
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             HERO IMAGE SLOT
+             Drop your main hero image at: images/hero.jpg
+             ================================================================== -->
+        <div class="mt-12 sm:mt-16">
+          <div class="media-frame placeholder-grid rounded-2xl aspect-[16/9] sm:aspect-[21/9] w-full shadow-sm">
+            <img
+              src="images/picker_cart.jpg"
+              alt="Gentle Robotics autonomous strawberry harvester operating inside a greenhouse"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <!-- Sleek Botanical / Greenhouse Wireframe Fallback -->
+            <div class="hidden absolute inset-0 flex-col items-center justify-center p-6 text-center z-10">
+              <div class="w-14 h-14 rounded-2xl bg-white/80 border border-subtle flex items-center justify-center mb-4 shadow-sm">
+                <svg class="w-7 h-7 text-brand-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 20h18" />
+                  <path d="M5 20V10l7-6 7 6v10" />
+                  <path d="M12 4v16" />
+                  <path d="M5 12h14" />
+                </svg>
+              </div>
+              <p class="text-sm font-medium text-brand-dark">Hero Image Placeholder</p>
+              <code class="mt-1.5 px-2.5 py-1 rounded-md bg-white/90 border border-subtle text-xs text-brand-primary font-mono">
+                images/hero.jpg
+              </code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         APPROACH / TECHNOLOGY SECTION (2-COLUMN LAYOUT)
+         ====================================================================== -->
+    <section id="approach" class="py-16 sm:py-24 px-5 sm:px-8 border-t border-subtle">
+      <div class="max-w-6xl mx-auto">
+        <div class="max-w-2xl mb-10 sm:mb-14">
+          <p class="text-xs font-semibold uppercase tracking-widest text-brand-accent">Approach</p>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-brand-dark">
+            Engineered for delicate fruit and daily greenhouse work.
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+
+          <!-- Card 1: Vision-guided picking -->
+          <div class="bg-card rounded-2xl border border-subtle p-6 sm:p-8 shadow-sm flex flex-col">
+            <div class="w-11 h-11 rounded-xl bg-brand-soft border border-subtle flex items-center justify-center mb-5">
+              <svg class="w-5 h-5 text-brand-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-brand-dark">Vision-guided picking</h3>
+            <p class="mt-2.5 text-sm sm:text-base text-muted leading-relaxed">
+              Real-time ripeness detection, precise 3D targeting, and bruise-free picking under varying greenhouse conditions.
+            </p>
+          </div>
+
+          <!-- Card 2: Built for greenhouse operations -->
+          <div class="bg-card rounded-2xl border border-subtle p-6 sm:p-8 shadow-sm flex flex-col">
+            <div class="w-11 h-11 rounded-xl bg-brand-soft border border-subtle flex items-center justify-center mb-5">
+              <svg class="w-5 h-5 text-brand-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 20h18" />
+                <path d="M5 20V10l7-6 7 6v10" />
+                <path d="M12 4v16" />
+                <path d="M5 12h14" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-brand-dark">Built for greenhouse operations</h3>
+            <p class="mt-2.5 text-sm sm:text-base text-muted leading-relaxed">
+              Compact, dependable automation engineered for commercial greenhouse aisles and everyday harvesting workflows—customizable to handle different tabletop setups.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ABOUT SECTION
+         ====================================================================== -->
+    <section id="about" class="py-16 sm:py-24 px-5 sm:px-8 border-t border-subtle bg-card">
+      <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+        <div class="lg:col-span-4">
+          <p class="text-xs font-semibold uppercase tracking-widest text-brand-accent">About</p>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-brand-dark">
+            Precision engineering meets practical greenhouse growing.
+          </h2>
+        </div>
+
+        <div class="lg:col-span-8 space-y-5 text-base sm:text-lg text-muted leading-relaxed">
+          <p class="font-medium text-brand-dark">
+            Based in Southern Ontario, backed by two decades of experience developing complex software and hardware systems.
+          </p>
+          <p>
+            We apply disciplined hardware and software engineering to help local and commercial growers scale delicate fruit harvesting. Our focus is building reliable, practical systems that protect crop quality while easing day-to-day labour constraints.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         CONTACT SECTION
+         ====================================================================== -->
+    <section id="contact" class="py-16 sm:py-24 px-5 sm:px-8 border-t border-subtle bg-card">
+      <div class="max-w-3xl mx-auto text-center">
+        <div class="rounded-3xl bg-brand-soft border border-subtle px-6 py-12 sm:px-12 sm:py-16">
+          <p class="text-xs font-semibold uppercase tracking-widest text-brand-accent">Contact</p>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-brand-dark">
+            Interested in partnering or piloting?
+          </h2>
+          <p class="mt-4 text-base sm:text-lg text-muted max-w-xl mx-auto leading-relaxed">
+            We are actively speaking with greenhouse strawberry growers and industry partners across Southern Ontario and beyond.
+          </p>
+
+          <!-- Primary Email CTA -->
+          <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <a
+              href="mailto:info@gentlerobotics.ca"
+              class="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl text-base font-medium"
+            >
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="20" height="16" x="2" y="4" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+              Email Gentle Robotics
+            </a>
+
+            <!-- Copy Email Utility Button -->
+            <button
+              type="button"
+              id="copy-email-btn"
+              class="btn-secondary w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-medium cursor-pointer"
+              aria-label="Copy info@gentlerobotics.ca to clipboard"
+            >
+              <svg id="copy-icon" class="w-4 h-4 text-brand-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+              </svg>
+              <span id="copy-label">Copy email</span>
+            </button>
+          </div>
+
+          <!-- Clearly displayed email address -->
+          <p class="mt-5 text-sm text-muted">
+            Direct email:
+            <a href="mailto:info@gentlerobotics.ca" class="font-medium text-brand-dark underline decoration-[#3B8C66]/40 underline-offset-4 hover:decoration-[#163A2B] transition-colors">
+              info@gentlerobotics.ca
+            </a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       FOOTER
+       ======================================================================== -->
+  <footer class="border-t border-subtle py-8 px-5 sm:px-8 bg-[#F9FBF9]">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted">
+      <p>&copy; 2026 Gentle Robotics</p>
+      <a href="mailto:info@gentlerobotics.ca" class="hover:text-[#163A2B] transition-colors">
+        info@gentlerobotics.ca
+      </a>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       VANILLA JS: COPY EMAIL WITH SUBTLE FEEDBACK
+       ======================================================================== -->
+  <script>
+    (function () {
+      const copyBtn = document.getElementById('copy-email-btn');
+      const copyLabel = document.getElementById('copy-label');
+      const email = 'info@gentlerobotics.ca';
+      let resetTimer = null;
+
+      if (!copyBtn || !copyLabel) return;
+
+      copyBtn.addEventListener('click', function () {
+        try {
+          // Use a temporary textarea + execCommand for broad compatibility (including iframes)
+          const tempInput = document.createElement('textarea');
+          tempInput.value = email;
+          tempInput.setAttribute('readonly', '');
+          tempInput.style.position = 'fixed';
+          tempInput.style.opacity = '0';
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempInput);
+
+          copyLabel.textContent = 'Copied!';
+          if (resetTimer) clearTimeout(resetTimer);
+          resetTimer = setTimeout(function () {
+            copyLabel.textContent = 'Copy email';
+          }, 2000);
+        } catch (err) {
+          copyLabel.textContent = email;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
